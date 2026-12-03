@@ -42,7 +42,12 @@ AlertPanel::AlertPanel(WiFiConnectivityDriver& wifiDriver)
       yellowLed_(PanelConfig::kYellowLedPin, false),
       redLed_(PanelConfig::kRedLedPin, false),
       buzzer_(PanelConfig::kBuzzerPin),
+#if PANEL_PARALLEL_LCD
+      lcd_(PanelConfig::kLcdRsPin, PanelConfig::kLcdEnablePin, PanelConfig::kLcdD4Pin, PanelConfig::kLcdD5Pin,
+           PanelConfig::kLcdD6Pin, PanelConfig::kLcdD7Pin),
+#else
       lcd_(PanelConfig::kLcdAddress, 16, 2),
+#endif
       wifi_(wifiDriver),
       listingMutex_(xSemaphoreCreateMutex()),
       reportedState_(PanelState::NoConnection) {
@@ -172,7 +177,11 @@ void AlertPanel::showStatusText(const StatusView& view) {
     }
     snprintf(shownRows_[0], sizeof(shownRows_[0]), "%s", top);
     snprintf(shownRows_[1], sizeof(shownRows_[1]), "%s", bottom);
+#if PANEL_PARALLEL_LCD
+    lcd_.showRows(top, bottom);
+#else
     lcd_.setLineBuffer(0, top);
     lcd_.setLineBuffer(1, bottom);
     lcd_.handle(CharacterLcdDisplay::UPDATE_TEXT_COMMAND);
+#endif
 }

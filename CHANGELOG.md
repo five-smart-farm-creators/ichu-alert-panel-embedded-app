@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Build option `PANEL_PARALLEL_LCD` for the prototype 1602A LCD without an I2C backpack, wired in 4-bit mode (RS 19, E 23, D4 18, D5 5, D6 13, D7 32). The Wokwi build keeps the I2C LCD.
+
 ## [0.2.0] - 2026-11-25
 
 ### Added

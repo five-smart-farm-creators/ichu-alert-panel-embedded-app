@@ -36,6 +36,19 @@ The listing is read with a plain HTTP GET in `EdgeAlertClient`, not with `HttpGa
 
 The prototype also needs an I2C level converter between the 3.3 V board and the 5 V LCD, and a regulated 5 V supply that shares ground with the board. Wokwi does not simulate either part, so the diagram connects the LCD to the board's 5 V pin.
 
+### Parallel LCD of the prototype
+
+The physical prototype uses a 1602A LCD without an I2C backpack. Build it with `-DPANEL_PARALLEL_LCD=1` (see [Build](#build)) and wire it in 4-bit mode:
+
+| LCD pin | Connects to | Notes |
+| --- | --- | --- |
+| 1 VSS, 5 RW, 16 K | GND | RW at GND, so the panel only writes |
+| 2 VDD, 15 A | 5 V | Backlight anode through 220 Ω if the module has no resistor |
+| 3 VO | GND through 220 Ω | Contrast; a 10 kΩ potentiometer gives finer control |
+| 4 RS | GPIO19 | |
+| 6 E | GPIO23 | |
+| 11 D4, 12 D5, 13 D6, 14 D7 | GPIO18, GPIO5, GPIO13, GPIO32 | D0–D3 stay unconnected |
+
 ---
 
 ## Project Structure
@@ -49,6 +62,7 @@ ichu-alert-panel-embedded-app/
 ├── AlertPanel.h/.cpp          Device mediator: outputs in the sampler, polling in the network task
 ├── BuzzerAlarm.h/.cpp         30 s alarm pulses for each new Critical alert
 ├── EdgeAlertClient.h/.cpp     HTTP GET and parsing of the alert listing
+├── ParallelLcd.h/.cpp         4-bit HD44780 writer for the prototype LCD without I2C
 ├── diagram.json               Wokwi circuit
 ├── libraries.txt              Wokwi library list
 ├── wokwi.toml                 Wokwi for VS Code configuration
@@ -75,7 +89,7 @@ Copy `PanelSecrets.example.h` to `PanelSecrets.h` and set the values there. The 
 Edit `PanelConfig.h` for the rest:
 
 - `kDeviceId` identifies the development panel, `bf6c7b5d-5c8a-4ba6-8fcc-6a7b8c9daeb5`.
-- `kLcdAddress` is the I2C address of the LCD backpack.
+- `kLcdAddress` is the I2C address of the LCD backpack; `kLcdRsPin` to `kLcdD7Pin` are the pins of the parallel LCD.
 - The LED and buzzer pins, the poll interval, the HTTP timeout, the stale limit, the 600 s alert window and the 30 s alarm are in the same file.
 
 ---
@@ -91,6 +105,8 @@ mkdir -p ../build-src/sketch
 cp *.ino *.h *.cpp ../build-src/sketch/
 arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all --output-dir build ../build-src/sketch
 ```
+
+For the prototype with the parallel LCD, add `--build-property "compiler.cpp.extra_flags=-DPANEL_PARALLEL_LCD=1"` to the compile command.
 
 To flash a board, run `arduino-cli upload --port <port> --fqbn esp32:esp32:esp32 ../build-src/sketch`. The `build/` folder is ignored by Git.
 

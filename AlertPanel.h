@@ -12,6 +12,9 @@
 #include "BuzzerAlarm.h"
 #include "EdgeAlertClient.h"
 #include "PanelConfig.h"
+#if PANEL_PARALLEL_LCD
+#include "ParallelLcd.h"
+#endif
 
 // Mediator of the panel: the sampler task drives the outputs from the latest listing, and the
 // network task polls the Edge API and publishes the listing under a mutex.
@@ -46,7 +49,11 @@ private:
     Led yellowLed_;
     Led redLed_;
     Buzzer buzzer_;
+#if PANEL_PARALLEL_LCD
+    ParallelLcd lcd_;
+#else
     CharacterLcdDisplay lcd_;
+#endif
     WiFiConnectivityDriver& wifi_;
     EdgeAlertClient edgeClient_;
     BuzzerAlarm alarm_;
