@@ -17,6 +17,14 @@
 #define PANEL_PARALLEL_LCD 0
 #endif
 
+// The prototype board wires its I2C LCD backpack to GPIO26/27. Build it with -DPANEL_PROTOTYPE_I2C_PINS=1.
+#ifndef PANEL_PROTOTYPE_I2C_PINS
+#define PANEL_PROTOTYPE_I2C_PINS 0
+#endif
+#if PANEL_PARALLEL_LCD && PANEL_PROTOTYPE_I2C_PINS
+#error "PANEL_PARALLEL_LCD and PANEL_PROTOTYPE_I2C_PINS both claim GPIO32"
+#endif
+
 // Values that differ between the simulation and the hardware prototype live here.
 namespace PanelConfig {
 
@@ -27,7 +35,6 @@ constexpr char kNtpServer[] = "pool.ntp.org";
 // The framework embeds this version in telemetry envelopes, which the panel never sends.
 constexpr char kFirmwareVersion[] = "1.0.0";
 
-// The framework LCD and Wire use the ESP32 default I2C bus (SDA GPIO21, SCL GPIO22).
 // Many backpacks ship with 0x3F; change the address when the LCD does not answer.
 constexpr uint8_t kLcdAddress = 0x27;
 // Parallel LCD pins avoid the LED and buzzer pins and GPIO 34-39, which are input only.
@@ -38,8 +45,19 @@ constexpr uint8_t kLcdD5Pin = 5;
 constexpr uint8_t kLcdD6Pin = 13;
 constexpr uint8_t kLcdD7Pin = 32;
 constexpr uint8_t kGreenLedPin = 25;
+#if PANEL_PROTOTYPE_I2C_PINS
+// The LCD takes GPIO26/27 on the prototype, so the yellow and red LEDs move to 32/33.
+constexpr uint8_t kLcdSdaPin = 26;
+constexpr uint8_t kLcdSclPin = 27;
+constexpr uint8_t kYellowLedPin = 32;
+constexpr uint8_t kRedLedPin = 33;
+#else
+// ESP32 default I2C bus, as in the Wokwi diagram.
+constexpr uint8_t kLcdSdaPin = 21;
+constexpr uint8_t kLcdSclPin = 22;
 constexpr uint8_t kYellowLedPin = 26;
 constexpr uint8_t kRedLedPin = 27;
+#endif
 constexpr uint8_t kBuzzerPin = 14;
 
 constexpr uint32_t kPollIntervalMs = 3000;

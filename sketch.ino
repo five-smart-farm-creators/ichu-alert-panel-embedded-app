@@ -9,7 +9,7 @@
 void setup() {
     Serial.begin(115200);
     // The framework LCD writes through Wire and does not start the bus itself.
-    Wire.begin();
+    Wire.begin(PanelConfig::kLcdSdaPin, PanelConfig::kLcdSclPin);
     Serial.printf("[wifi] connecting to %s\n", PanelSecrets::kWifiSsid);
     // Function-local statics live for the whole run, because the tasks they start never stop.
     static WiFiConnectivityDriver wifiDriver(PanelSecrets::kWifiSsid, PanelSecrets::kWifiPassword);

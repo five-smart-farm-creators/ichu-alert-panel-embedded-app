@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Build option `PANEL_PROTOTYPE_I2C_PINS` for the prototype board that wires the I2C LCD to SDA GPIO26 and SCL GPIO27; the yellow and red LEDs move to GPIO32 and GPIO33. The Wokwi build keeps SDA 21, SCL 22.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added
