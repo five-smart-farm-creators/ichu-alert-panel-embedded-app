@@ -36,6 +36,10 @@ The listing is read with a plain HTTP GET in `EdgeAlertClient`, not with `HttpGa
 
 The prototype also needs an I2C level converter between the 3.3 V board and the 5 V LCD, and a regulated 5 V supply that shares ground with the board. Wokwi does not simulate either part, so the diagram connects the LCD to the board's 5 V pin.
 
+### I2C LCD of the prototype
+
+The current prototype board wires the LCD backpack to SDA GPIO26 and SCL GPIO27. Build it with `-DPANEL_PROTOTYPE_I2C_PINS=1`, which also moves the yellow LED to GPIO32 and the red LED to GPIO33. This option cannot be combined with `PANEL_PARALLEL_LCD`.
+
 ### Parallel LCD of the prototype
 
 The physical prototype uses a 1602A LCD without an I2C backpack. Build it with `-DPANEL_PARALLEL_LCD=1` (see [Build](#build)) and wire it in 4-bit mode:
@@ -106,7 +110,7 @@ cp *.ino *.h *.cpp ../build-src/sketch/
 arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all --output-dir build ../build-src/sketch
 ```
 
-For the prototype with the parallel LCD, add `--build-property "compiler.cpp.extra_flags=-DPANEL_PARALLEL_LCD=1"` to the compile command.
+For the prototype with the parallel LCD, add `--build-property "compiler.cpp.extra_flags=-DPANEL_PARALLEL_LCD=1"` to the compile command; for the prototype with the I2C LCD on GPIO26/27, use `-DPANEL_PROTOTYPE_I2C_PINS=1` instead.
 
 To flash a board, run `arduino-cli upload --port <port> --fqbn esp32:esp32:esp32 ../build-src/sketch`. The `build/` folder is ignored by Git.
 
