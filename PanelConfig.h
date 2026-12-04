@@ -11,6 +11,12 @@
 #include "PanelSecrets.example.h"
 #endif
 
+// The Wokwi diagram uses an LCD with an I2C backpack; the prototype LCD has none and is wired
+// in 4-bit parallel mode. Build the prototype with -DPANEL_PARALLEL_LCD=1.
+#ifndef PANEL_PARALLEL_LCD
+#define PANEL_PARALLEL_LCD 0
+#endif
+
 // Values that differ between the simulation and the hardware prototype live here.
 namespace PanelConfig {
 
@@ -19,11 +25,18 @@ constexpr char kDeviceId[] = "bf6c7b5d-5c8a-4ba6-8fcc-6a7b8c9daeb5";
 constexpr char kAlertsPath[] = "/api/v1/monitoring/alerts";
 constexpr char kNtpServer[] = "pool.ntp.org";
 // The framework embeds this version in telemetry envelopes, which the panel never sends.
-constexpr char kFirmwareVersion[] = "0.2.0";
+constexpr char kFirmwareVersion[] = "1.0.0";
 
 // The framework LCD and Wire use the ESP32 default I2C bus (SDA GPIO21, SCL GPIO22).
 // Many backpacks ship with 0x3F; change the address when the LCD does not answer.
 constexpr uint8_t kLcdAddress = 0x27;
+// Parallel LCD pins avoid the LED and buzzer pins and GPIO 34-39, which are input only.
+constexpr uint8_t kLcdRsPin = 19;
+constexpr uint8_t kLcdEnablePin = 23;
+constexpr uint8_t kLcdD4Pin = 18;
+constexpr uint8_t kLcdD5Pin = 5;
+constexpr uint8_t kLcdD6Pin = 13;
+constexpr uint8_t kLcdD7Pin = 32;
 constexpr uint8_t kGreenLedPin = 25;
 constexpr uint8_t kYellowLedPin = 26;
 constexpr uint8_t kRedLedPin = 27;
